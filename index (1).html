@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e9ddcf">
+  <title>Our Story — A Little Book</title>
+  <style>
+    :root {
+      --paper: #fffaf1;
+      --ink: #59463b;
+      --gold: #b28e70;
+      --cover: #765348;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 15%, #fbf5ed, #e1d0bf 72%);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .scene { width: min(100%, 620px); text-align: center; }
+    .eyebrow {
+      margin: 0 0 22px;
+      color: #947761;
+      font: 11px/1.4 Arial, sans-serif;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    .book-wrap {
+      width: min(100%, 470px);
+      height: 590px;
+      margin: 0 auto;
+      perspective: 1800px;
+      position: relative;
+      filter: drop-shadow(18px 24px 22px #4b382d38);
+    }
+    .book {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .pages-base {
+      position: absolute;
+      inset: 8px 7px 8px 17px;
+      border-radius: 4px 11px 11px 4px;
+      background: repeating-linear-gradient(90deg, #e5d8c8 0 2px, #fff8ed 2px 4px);
+      box-shadow: inset 8px 0 12px #9d806522;
+    }
+    .cover {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      padding: 18px;
+      border-radius: 5px 13px 13px 5px;
+      background: linear-gradient(110deg, #52392f, var(--cover) 18%, #805d50 70%, #62443a);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.25s cubic-bezier(.68, -.05, .24, 1.02);
+      box-shadow: inset 8px 0 12px #34221d66, inset -2px 0 3px #ffffff18;
+      cursor: pointer;
+      outline: none;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border: 1px solid #d5b894a8;
+      border-radius: 3px 9px 9px 3px;
+      pointer-events: none;
+    }
+    .cover-inner {
+      height: 100%;
+      border: 1px solid #d5b89480;
+      border-radius: 3px 9px 9px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 35px;
+      color: #f5e8d5;
+      backface-visibility: hidden;
+    }
+    .cover-mark { font-size: 30px; color: #dfc19a; margin-bottom: 35px; }
+    .cover-title {
+      margin: 0;
+      font-size: clamp(2.4rem, 8vw, 3.5rem);
+      font-weight: normal;
+      line-height: 1.15;
+      letter-spacing: 1px;
+    }
+    .cover-subtitle {
+      margin: 24px 0 0;
+      font: 10px/1.5 Arial, sans-serif;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #e4cdb0;
+    }
+    .cover-bottom { position: absolute; bottom: 55px; font-size: 19px; color: #dfc19a; }
+    .page {
+      position: absolute;
+      inset: 8px 7px 8px 17px;
+      z-index: 1;
+      border-radius: 3px 10px 10px 3px;
+      background: linear-gradient(90deg, #e8dccb 0, var(--paper) 6%, #fffaf1 100%);
+      box-shadow: inset 12px 0 18px #9d806522;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 36px 68px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .38s ease, visibility .38s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .page.active { opacity: 1; visibility: visible; z-index: 2; }
+    .ornament { color: var(--gold); font-size: 24px; letter-spacing: 8px; margin-bottom: 30px; }
+    .message {
+      max-width: 350px;
+      margin: 0;
+      font-size: clamp(1.7rem, 5.7vw, 2.45rem);
+      line-height: 1.4;
+      font-weight: normal;
+      text-wrap: balance;
+    }
+    .message.long { font-size: clamp(1.35rem, 4.5vw, 1.95rem); line-height: 1.48; }
+    .message.last { font-size: clamp(2.3rem, 7vw, 3.1rem); }
+    .rule { width: 70px; height: 1px; background: var(--gold); margin: 30px 0 18px; }
+    .page-note {
+      margin: 0;
+      color: #92745e;
+      font: 10px/1.5 Arial, sans-serif;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .page-number {
+      position: absolute;
+      bottom: 28px;
+      color: #a68a72;
+      font-size: 12px;
+    }
+    /* Keep the page number on page 4 clear of the longer message. */
+    .page[data-page="3"] .page-number {
+      bottom: 46px;
+    }
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 23px;
+      padding: 12px 19px;
+      border: 1px solid #b28e70;
+      border-radius: 30px;
+      color: #674d3e;
+      background: #f5eadb;
+      text-decoration: none;
+      font: 11px Arial, sans-serif;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      transition: background .2s, transform .2s;
+      user-select: auto;
+    }
+    .video-link:hover { background: #ead9c5; transform: translateY(-2px); }
+    .book.open .cover { transform: rotateY(-165deg); cursor: default; }
+    .instruction { margin: 22px 0 0; color: #755f50; font: 13px/1.5 Arial, sans-serif; }
+    .cover:focus-visible, .video-link:focus-visible {
+      outline: 3px solid #b28e70; outline-offset: 4px;
+    }
+    @media (max-width: 520px) {
+      .book-wrap { height: min(125vw, 560px); }
+      .cover-inner { padding: 25px; }
+      .page { padding: 35px 25px 65px; }
+      .message.long { font-size: clamp(1.22rem, 4.8vw, 1.65rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <p class="eyebrow">A little book made with love</p>
+
+    <div class="book-wrap">
+      <div class="book" id="book">
+        <div class="pages-base" aria-hidden="true"></div>
+
+        <section class="page active" data-page="0" aria-label="Page 1">
+          <div class="ornament" aria-hidden="true">✦ ❧ ✦</div>
+          <h1 class="message">We have passed a year together and it was the best one</h1>
+          <div class="rule"></div>
+          <p class="page-note">A year to remember</p>
+          <span class="page-number">1</span>
+        </section>
+
+        <section class="page" data-page="1" aria-label="Page 2">
+          <div class="ornament" aria-hidden="true">✧ ❧ ✧</div>
+          <h1 class="message long">We have spent many many hours together and I can't wait to spend more with the person I want for the rest of my life</h1>
+          <div class="rule"></div>
+          <p class="page-note">And many more to come</p>
+          <span class="page-number">2</span>
+        </section>
+
+        <section class="page" data-page="2" aria-label="Page 3">
+          <div class="ornament" aria-hidden="true">✦ ❧ ✦</div>
+          <h1 class="message long">I have made this little video for you, where I show you what we have seen in these months and what I felt.</h1>
+          <a class="video-link" href="https://youtu.be/UlGBukgFpDg" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">▶</span> Watch our little video
+          </a>
+          <div class="rule"></div>
+          <p class="page-note">A few memories, just for you</p>
+          <span class="page-number">3</span>
+        </section>
+
+        <section class="page" data-page="3" aria-label="Page 4">
+          <div class="ornament" aria-hidden="true">✧ ❧ ✧</div>
+          <h1 class="message long">I loved every seconds of our calls, I loved every seconds of you. I'm so happy to have you in my life, I feel a better person since you are in my life. I love us, I love our relationship and I'm here for you, always</h1>
+          <div class="rule"></div>
+          <p class="page-note">Always, in every chapter</p>
+          <span class="page-number">4</span>
+        </section>
+
+        <section class="page" data-page="4" aria-label="Page 5">
+          <div class="ornament" aria-hidden="true">✦ ❧ ✦</div>
+          <h1 class="message last">Your and only Pooh</h1>
+          <div class="rule"></div>
+          <p class="page-note">The end… or just the beginning</p>
+          <span class="page-number">5</span>
+        </section>
+
+        <div class="cover" id="cover" role="button" tabindex="0"
+             aria-label="Open the book" aria-expanded="false">
+          <div class="cover-inner">
+            <div class="cover-mark" aria-hidden="true">✧</div>
+            <h2 class="cover-title">Our<br>Story</h2>
+            <p class="cover-subtitle">Volume one · Together</p>
+            <div class="cover-bottom" aria-hidden="true">❦</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="instruction" id="instruction" aria-live="polite">Click on the book to open it. Then click the right side to turn the pages.</p>
+  </main>
+
+  <script>
+    const book = document.getElementById('book');
+    const cover = document.getElementById('cover');
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const instruction = document.getElementById('instruction');
+    let currentPage = 0;
+    let isOpen = false;
+
+    function updatePages() {
+      pages.forEach((page, index) => {
+        const active = index === currentPage;
+        page.classList.toggle('active', active);
+        page.setAttribute('aria-hidden', String(!active));
+      });
+      if (currentPage === pages.length - 1) {
+        instruction.textContent = 'The end… click the right side to close our little book. ♥';
+      } else {
+        instruction.textContent = 'Click the right side of the page to continue, or the left side to go back.';
+      }
+    }
+
+    function openBook() {
+      if (isOpen) return;
+      isOpen = true;
+      book.classList.add('open');
+      cover.setAttribute('aria-expanded', 'true');
+      updatePages();
+    }
+
+    cover.addEventListener('click', openBook);
+    cover.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openBook();
+      }
+    });
+
+    pages.forEach((page) => {
+      page.addEventListener('click', (event) => {
+        if (event.target.closest('a')) return;
+        if (!isOpen) return;
+        const bounds = page.getBoundingClientRect();
+        const clickX = event.clientX - bounds.left;
+        if (clickX >= bounds.width / 2) {
+          if (currentPage < pages.length - 1) {
+            currentPage += 1;
+            updatePages();
+          } else {
+            // On the last page, a click on the right closes the book.
+            book.classList.remove('open');
+            cover.setAttribute('aria-expanded', 'false');
+            isOpen = false;
+            currentPage = 0;
+            updatePages();
+            instruction.textContent = 'Our little story, kept forever. Click the cover to read it again.';
+          }
+        } else if (currentPage > 0) {
+          currentPage -= 1;
+          updatePages();
+        }
+      });
+      page.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' && currentPage < pages.length - 1) {
+          currentPage += 1;
+          updatePages();
+        } else if (event.key === 'ArrowLeft' && currentPage > 0) {
+          currentPage -= 1;
+          updatePages();
+        }
+      });
+      page.tabIndex = 0;
+    });
+  </script>
+</body>
+</html>
